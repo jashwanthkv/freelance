@@ -1,0 +1,113 @@
+export const INITIAL_TEACHER_DATA = {
+  trainer: {
+    id: "TCH-201",
+    name: "Vikram Rao",
+    displayName: "Vikram R.",
+    email: "vikram@academy.in",
+    phone: "+91 98201 55441",
+    joined: "2025-04-10",
+    status: "Active",
+    location: "Bengaluru, India",
+    languages: "English, Hindi, Kannada",
+    dob: "1991-06-18",
+    gender: "Male",
+    about: "Full-time NSE price-action trader & mentor focused on market structure and risk discipline.",
+    summary: "8+ years trading Indian equities & index futures. Trained 400+ learners with structured chart replay.",
+    expertise: ["Price Action", "Market Structure", "Intraday Momentum", "Risk Sizing"],
+    qualifications: ["NISM Series VIII Equity Derivatives", "B.E. Computer Science"],
+    experience: ["Lead Mentor — AlphaTrade Academy (2025–Present)", "Proprietary Desk Trader — Apex Capital (2020–2025)"],
+    portfolio: "https://alphatrade.academy/trainers/vikram-rao",
+    twoFactor: true,
+    availability: "Mon–Fri · 18:00–21:00 IST",
+  },
+  home: {
+    overview: "AlphaTrade Academy helps retail traders master repeatable market setups through live sessions, structured courses, and chart simulation.",
+    categories: [
+      { name: "Price Action", modules: 8, lessons: 24 },
+      { name: "Intraday Momentum", modules: 6, lessons: 18 },
+      { name: "Options & Hedging", modules: 7, lessons: 21 },
+    ],
+    books: ["Market Structure Handbook", "Candlestick Psychology", "Risk & Position Sizing"],
+    announcements: [
+      { title: "January Live Cohort", date: "2026-12-30", detail: "Evening intraday batch opens Jan 5 at 7:00 PM IST." },
+      { title: "Replay Dataset Added", date: "2026-12-28", detail: "200-candle Nifty 5m practice CSV available in Resources." },
+    ],
+    reviews: [
+      { student: "Aarav Mehta", rating: 5, text: "Vikram sir's structure breakdown made entries crystal clear." },
+      { student: "Sneha Kulkarni", rating: 5, text: "Best practical feedback on live market homework." },
+    ],
+  },
+  goals: {
+    coursesPublished: { current: 2, target: 3 },
+    classesHeld: { current: 14, target: 16 },
+    workGraded: { current: 28, target: 30 },
+    completionRate: { current: 78, target: 85 },
+  },
+  enrolmentTrend: [
+    { month: "Jul", enrolled: 18, completed: 12 },
+    { month: "Aug", enrolled: 24, completed: 17 },
+    { month: "Sep", enrolled: 29, completed: 21 },
+    { month: "Oct", enrolled: 35, completed: 26 },
+    { month: "Nov", enrolled: 41, completed: 31 },
+    { month: "Dec", enrolled: 48, completed: 37 },
+  ],
+  studentQuestions: [
+    { id: "Q-101", student: "Aarav Mehta", course: "Price Action Mastery", question: "Should we wait for candle close above previous swing high?", reply: "", status: "Pending" },
+    { id: "Q-102", student: "Priya Nair", course: "Intraday Momentum Lab", question: "What minimum volume ratio do you prefer on 5m?", reply: "Use at least 1.5x 10-bar average volume.", status: "Replied" },
+  ],
+  notifications: [
+    { id: "N-1", text: "3 new assignment submissions awaiting grading in Price Action Mastery.", read: false },
+    { id: "N-2", text: "Course proposal 'Scalping Orderflow Bootcamp' is under admin review.", read: false },
+    { id: "N-3", text: "Batch A weekly live class starts today at 19:00 IST.", read: true },
+  ],
+  recentActivity: [
+    "Published lesson 'Higher Highs & Breakouts' in Price Action Mastery",
+    "Graded Aarav Mehta's Breakout Candles assignment (46/50)",
+    "Marked attendance for Batch A Monday Live Session (25/28)",
+    "Uploaded Nifty_5m_Practice.csv to Resource Library",
+  ],
+  courses: [
+    { id: "CRS-01", title: "Price Action Mastery", category: "Price Action", level: "Intermediate", ownership: "Created", status: "Published", modules: 4, lessons: 12, enrolled: 42, completion: 82, tags: ["price-action", "nifty", "breakout"], description: "Master swing structure, supply-demand zones, and high-probability breakouts." },
+    { id: "CRS-02", title: "Intraday Momentum Lab", category: "Intraday Momentum", level: "Beginner", ownership: "Assigned", status: "Published", modules: 3, lessons: 9, enrolled: 26, completion: 74, tags: ["intraday", "volume", "vwap"], description: "Opening range breakouts, volume expansion, and strict intraday risk control." },
+    { id: "CRS-03", title: "Scalping Orderflow Bootcamp", category: "Intraday Momentum", level: "Advanced", ownership: "Created", status: "Pending", modules: 3, lessons: 6, enrolled: 0, completion: 0, tags: ["scalping", "orderflow"], description: "Fast 1-minute execution with liquidity sweep confirmation." },
+    { id: "CRS-04", title: "Swing Structure Playbook", category: "Price Action", level: "Intermediate", ownership: "Created", status: "Draft", modules: 2, lessons: 5, enrolled: 0, completion: 0, tags: ["swing", "daily"], description: "Multi-day positional swing setups on NSE large-cap stocks." },
+  ],
+  lessons: [
+    { id: "LES-01", course: "Price Action Mastery", module: "Module 1: Market Structure", title: "Higher Highs & Breakouts", type: "Video", duration: "24 min", difficulty: "Beginner", status: "Published", mandatory: true, freePreview: true, downloads: true, comments: true, views: 138, completions: 36, attachments: ["Structure_Slides.pdf (2.1 MB)", "Nifty_5m_Practice.csv (180 KB)"] },
+    { id: "LES-02", course: "Price Action Mastery", module: "Module 2: Supply & Demand", title: "Pin Bar & Rejection Zones", type: "PDF", duration: "15 min", difficulty: "Intermediate", status: "Pending Review", mandatory: true, freePreview: false, downloads: false, comments: true, views: 44, completions: 19, attachments: ["PinBar_Guide.pdf (1.4 MB)"] },
+    { id: "LES-03", course: "Intraday Momentum Lab", module: "Module 1: Opening Range", title: "ORB + Volume Surge Quiz", type: "Quiz", duration: "18 min", difficulty: "Beginner", status: "Draft", mandatory: false, freePreview: false, downloads: true, comments: false, views: 12, completions: 8, attachments: ["ORB_Worksheet.xlsx (95 KB)"] },
+  ],
+  conditions: [
+    { id: "CND-01", name: "Price Gap > 0.8%", category: "Price Gap", timeframe: "5 min", lookback: 20, tolerance: "0.1%", minTouches: 1, quality: "High" },
+    { id: "CND-02", name: "Bullish Order Block", category: "Order Block", timeframe: "15 min", lookback: 30, tolerance: "0.2%", minTouches: 2, quality: "High" },
+    { id: "CND-03", name: "Pin Bar Lower Wick >= 2x", category: "Candle Pattern", timeframe: "5 min", lookback: 5, tolerance: "0.05%", minTouches: 1, quality: "Medium" },
+  ],
+  strategyPacks: [
+    { id: "PCK-01", name: "Intraday Breakout Pack", style: "Momentum", strategies: ["Opening Range Breakout", "Volume Expansion"] },
+  ],
+  students: [
+    { id: "STU-101", name: "Aarav Mehta", email: "aarav@example.com", phone: "+91 98201 11223", course: "Price Action Mastery", batch: "Batch A", progress: 86, status: "Active", joined: "2026-10-12", lastLogin: "2026-12-30", attendance: 92, avgScore: 88, watched: 11, comments: 9, certificates: 1 },
+    { id: "STU-102", name: "Priya Nair", email: "priya@example.com", phone: "+91 98450 22334", course: "Intraday Momentum Lab", batch: "Batch B", progress: 68, status: "Active", joined: "2026-11-03", lastLogin: "2026-12-29", attendance: 85, avgScore: 79, watched: 7, comments: 5, certificates: 0 },
+    { id: "STU-103", name: "Rohan Das", email: "rohan@example.com", phone: "+91 98300 33445", course: "Price Action Mastery", batch: "Batch A", progress: 42, status: "Active", joined: "2026-11-18", lastLogin: "2026-12-24", attendance: 64, avgScore: 62, watched: 5, comments: 2, certificates: 0 },
+    { id: "STU-104", name: "Sneha Kulkarni", email: "sneha@example.com", phone: "+91 97650 44556", course: "Price Action Mastery", batch: "Batch A", progress: 100, status: "Inactive", joined: "2026-08-05", lastLogin: "2026-12-20", attendance: 96, avgScore: 94, watched: 12, comments: 14, certificates: 1 },
+  ],
+  batches: [
+    { id: "BAT-A", name: "Batch A", course: "Price Action Mastery", size: 28 },
+    { id: "BAT-B", name: "Batch B", course: "Intraday Momentum Lab", size: 19 },
+  ],
+  classes: [
+    { id: "CLS-01", title: "Live Nifty Structure Review", course: "Price Action Mastery", module: "Module 1", batch: "Batch A", format: "Online", date: "2026-12-30", start: "19:00", end: "20:00", link: "https://meet.google.com/abc-defg-hij", status: "Live", attendees: ["Aarav Mehta", "Priya Nair", "Rohan Das"], recording: true, cam: true, mic: true, screen: true, chat: true, hands: 2 },
+    { id: "CLS-02", title: "Opening Range Breakout Lab", course: "Intraday Momentum Lab", module: "Module 1", batch: "Batch B", format: "Hybrid", date: "2026-12-31", start: "20:00", end: "21:00", link: "https://meet.google.com/orb-live-session", status: "Upcoming", attendees: [], recording: true, cam: true, mic: true, screen: false, chat: true, hands: 0 },
+    { id: "CLS-03", title: "Pin Bar Rejection Walkthrough", course: "Price Action Mastery", module: "Module 2", batch: "Batch A", format: "Online", date: "2026-12-26", start: "19:00", end: "20:00", link: "https://meet.google.com/pin-bar-rec", status: "Completed", attendees: ["Aarav Mehta", "Sneha Kulkarni"], recording: true, cam: false, mic: false, screen: false, chat: false, hands: 0 },
+  ],
+  assignments: [
+    { id: "ASG-01", title: "Spot 5 Breakout Candles", course: "Price Action Mastery", module: "Module 1", type: "Practice", marks: 50, due: "2027-01-04", status: "Published", resubmission: true, releaseAnswers: true, autoGrade: false, submitted: 22, pending: 6, missing: 2 },
+    { id: "ASG-02", title: "Volume Surge Quiz", course: "Intraday Momentum Lab", module: "Module 1", type: "Quiz", marks: 40, due: "2027-01-08", status: "Published", resubmission: false, releaseAnswers: true, autoGrade: true, submitted: 14, pending: 5, missing: 0 },
+    { id: "ASG-03", title: "Swing Case Study", course: "Swing Structure Playbook", module: "Module 2", type: "Case Study", marks: 100, due: "2027-01-15", status: "Draft", resubmission: true, releaseAnswers: false, autoGrade: false, submitted: 0, pending: 0, missing: 0 },
+  ],
+  submissions: [
+    { id: "SUB-01", assignmentId: "ASG-01", student: "Aarav Mehta", submittedAt: "2026-12-29 18:10", file: "breakouts_aarav.pdf", marks: 46, grade: "A", feedback: "Clean structure markings.", status: "Graded" },
+    { id: "SUB-02", assignmentId: "ASG-01", student: "Priya Nair", submittedAt: "2026-12-30 11:45", file: "priya_chart.png", marks: null, grade: "—", feedback: "", status: "Awaiting Grading" },
+    { id: "SUB-03", assignmentId: "ASG-01", student: "Rohan Das", submittedAt: "—", file: "—", marks: null, grade: "—", feedback: "", status: "Missing" },
+  ],
+};

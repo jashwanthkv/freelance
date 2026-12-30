@@ -18,6 +18,9 @@
       </div>
     </header>
     <nav id="workspace-nav" class="workspace-nav" aria-label="Trading workspace" hidden>
+      <a href="/admin" data-audience="admin">Admin Portal</a>
+      <a href="/teacher" data-audience="teacher">Trainer Portal</a>
+      <a href="/student" data-audience="student">Student Portal</a>
       <a href="/chart" data-audience="student">Chart</a>
       <a href="/my-strategies" data-audience="student">Strategy Builder</a>
       <a href="/rule-builder" data-audience="staff">Rule Builder</a>
@@ -27,7 +30,10 @@
     <p id="page-error" class="feedback" role="alert" hidden></p>
 
     <section id="teacher" class="classroom-panel auth-panel" hidden>
-      <h2>Add lesson</h2>
+      <div class="section-heading">
+        <h2>Add lesson</h2>
+        <a class="classroom-link" href="/teacher">Open Trainer Portal</a>
+      </div>
       <form id="lesson-form" method="post" enctype="multipart/form-data">
         <label>Lesson name <input name="name" maxlength="120" required></label>
         <label>Google Meet link
@@ -44,12 +50,21 @@
 
     <section id="admin" class="classroom-panel" hidden>
       <h2>Admin</h2>
+      <p class="help">Open the Admin Portal or jump to the Strategy and Rule Builders.</p>
+      <div class="page-actions" style="margin-top:12px;">
+        <a class="classroom-link" href="/admin">Open Admin Portal</a>
+        <a class="classroom-link" href="/rule-builder">Rule Builder</a>
+        <a class="classroom-link" href="/strategy-builder">Strategy Builder</a>
+      </div>
     </section>
 
     <section id="student" hidden>
       <div class="section-heading">
         <h2>Courses</h2>
-        <a class="classroom-link" href="/chart">Live market data</a>
+        <div class="page-actions">
+          <a class="classroom-link" href="/student">Student Portal</a>
+          <a class="classroom-link" href="/chart">Live market data</a>
+        </div>
       </div>
       <p id="course-feedback" class="feedback" role="status"></p>
       <div id="course-list" class="course-list"></div>

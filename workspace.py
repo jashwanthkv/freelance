@@ -52,7 +52,9 @@ def prepare_storage(conn):
 
 
 def landing(user):
-    return "/chart" if user["role"] == "student" else "/rule-builder"
+    if user["role"] == "admin":
+        return "/admin"
+    return "/student" if user["role"] == "student" else "/teacher"
 
 
 @router.get("/", include_in_schema=False)
@@ -78,6 +80,21 @@ def role_page(request, allowed, filename):
         dest = "/my-strategies" if user["role"] == "student" else "/strategy-builder"
         return RedirectResponse(dest, status_code=303, headers=NO_CACHE)
     return FileResponse(CHART_DIR / filename, headers=NO_CACHE)
+
+
+@router.get("/admin", include_in_schema=False)
+def admin_page(request: Request):
+    return role_page(request, ("admin",), "admin.html")
+
+
+@router.get("/teacher", include_in_schema=False)
+def teacher_page(request: Request):
+    return role_page(request, STAFF, "teacher.html")
+
+
+@router.get("/student", include_in_schema=False)
+def student_page(request: Request):
+    return role_page(request, ("student",), "student.html")
 
 
 @router.get("/chart", include_in_schema=False)

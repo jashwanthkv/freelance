@@ -5,9 +5,13 @@ const errorMessage = document.getElementById("sign-in-error");
 const button = form.querySelector("button");
 
 role.addEventListener("change", () => {
-  destination.textContent = role.value === "student"
-    ? "Chart, Strategy Builder and Classroom"
-    : "Rule Builder, Strategy Builder and Classroom";
+  if (role.value === "student") {
+    destination.textContent = "Student Portal, Chart, Strategy Builder and Classroom";
+  } else if (role.value === "admin") {
+    destination.textContent = "Admin Portal, Rule Builder, Strategy Builder and Classroom";
+  } else {
+    destination.textContent = "Trainer Portal, Rule Builder, Strategy Builder and Classroom";
+  }
 });
 
 form.addEventListener("submit", async event => {

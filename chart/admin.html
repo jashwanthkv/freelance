@@ -1,0 +1,100 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Admin Portal | AlphaTrade Academy</title>
+  <link rel="stylesheet" href="/chart/assets/admin.css?v=2">
+  <script type="module" src="/chart/assets/admin.js?v=2"></script>
+</head>
+<body>
+  <div class="admin-shell">
+    <aside class="sidebar" aria-label="Admin Portal Navigation">
+      <div class="brand">
+        <div class="brand-mark">AT</div>
+        <div>
+          <strong id="brand-name">AlphaTrade Academy</strong>
+          <span>Admin Portal</span>
+        </div>
+      </div>
+
+      <div class="nav-group">
+        <div class="nav-group-label">Overview</div>
+        <button class="nav-btn" data-section="dashboard" aria-current="page">Dashboard</button>
+        <button class="nav-btn" data-section="home">Home &amp; Access</button>
+      </div>
+
+      <div class="nav-group">
+        <div class="nav-group-label">Users</div>
+        <button class="nav-btn" data-section="students">Students</button>
+        <button class="nav-btn" data-section="teachers">Teachers</button>
+        <button class="nav-btn" data-section="admins">Admins</button>
+      </div>
+
+      <div class="nav-group">
+        <div class="nav-group-label">Academics &amp; Builders</div>
+        <button class="nav-btn" data-section="courses">Courses</button>
+        <button class="nav-btn" data-section="lessons">Content &amp; Lessons</button>
+        <button class="nav-btn" data-section="strategies">Strategies</button>
+        <a class="nav-link" href="/rule-builder">Rule Builder <span class="ext">↗</span></a>
+        <a class="nav-link" href="/strategy-builder">Strategy Builder <span class="ext">↗</span></a>
+        <button class="nav-btn" data-section="simulator">Trading Simulator</button>
+      </div>
+
+      <div class="nav-group">
+        <div class="nav-group-label">Operations</div>
+        <button class="nav-btn" data-section="classes">Classes &amp; Attendance</button>
+        <button class="nav-btn" data-section="assignments">Assignments</button>
+        <button class="nav-btn" data-section="approvals">Approvals &amp; Alerts</button>
+        <a class="nav-link" href="/classroom">Classroom <span class="ext">↗</span></a>
+      </div>
+
+      <div class="nav-group">
+        <div class="nav-group-label">Finance &amp; System</div>
+        <button class="nav-btn" data-section="payments">Payments</button>
+        <button class="nav-btn" data-section="subscriptions">Subscriptions</button>
+        <button class="nav-btn" data-section="certificates">Certificates</button>
+        <button class="nav-btn" data-section="reports">Reports &amp; Analytics</button>
+        <button class="nav-btn" data-section="settings">Settings</button>
+      </div>
+
+      <div class="sidebar-footer">
+        <button id="reset-demo" type="button" class="sm">Reset Temp Data</button>
+        <form action="/logout" method="post">
+          <button type="submit" class="sm" style="width:100%;">Sign out</button>
+        </form>
+      </div>
+    </aside>
+
+    <div class="main-area">
+      <div id="maint-banner" class="maint-banner" hidden>
+        Maintenance mode is ON — portal access is temporarily paused for students and teachers.
+      </div>
+      <header class="topbar">
+        <div class="topbar-title">
+          <h1 id="page-title">Dashboard</h1>
+          <p id="page-subtitle">All edits, additions, and deletions update temporary portal state immediately.</p>
+        </div>
+        <div class="topbar-actions">
+          <a class="btn-link sm" href="/rule-builder">Rule Builder</a>
+          <a class="btn-link sm primary" href="/strategy-builder">Strategy Builder</a>
+          <span class="badge warn" id="pending-badge">4 Pending Approvals</span>
+          <span class="badge good" id="admin-badge">Signed in: Admin</span>
+        </div>
+      </header>
+
+      <main id="view" class="content"></main>
+    </div>
+  </div>
+
+  <dialog id="modal" class="modal">
+    <div class="card-header" style="margin-bottom:12px;">
+      <h3 id="modal-title">Details</h3>
+      <button id="modal-close" type="button" class="sm">Close</button>
+    </div>
+    <div id="modal-body" class="list-stack"></div>
+  </dialog>
+
+  <div id="toast" class="toast" role="status" hidden></div>
+</body>
+</html>

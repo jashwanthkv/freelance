@@ -56,7 +56,8 @@ function showUser(user) {
   const navigation = byId("workspace-nav");
   const audience = user.role === "student" ? "student" : "staff";
   for (const link of navigation.querySelectorAll("[data-audience]")) {
-    link.hidden = link.dataset.audience !== audience;
+    const target = link.dataset.audience;
+    link.hidden = target === "admin" || target === "teacher" ? user.role !== target : target !== audience;
   }
   navigation.hidden = false;
   if (user.role === "student") showCourses();
