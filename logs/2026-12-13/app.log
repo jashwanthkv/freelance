@@ -1,0 +1,4 @@
+[W 261213 23:11:29 smartWebSocketV2:318] Attempting to resubscribe/reconnect (Attempt 1)...
+[W 261213 23:11:39 smartWebSocketV2:342] Connection closed due to max retry attempts reached.
+[W 261213 23:11:39 smartWebSocketV2:342] Connection closed due to max retry attempts reached.
+[I 261213 23:13:42 smartConnect:124] in pool

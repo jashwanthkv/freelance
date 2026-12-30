@@ -1,0 +1,132 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Market chart | Angel One</title>
+  <link rel="stylesheet" href="/chart/assets/styles.css?v=3">
+  <link rel="stylesheet" href="/chart/assets/practice.css?v=3">
+  <script type="module" src="/chart/assets/app.js?v=6"></script>
+</head>
+<body>
+  <main>
+    <header class="page-header">
+      <div>
+        <h1>Market chart</h1>
+        <p>Angel One market data</p>
+      </div>
+      <div class="page-actions">
+        <button id="reconnect" type="button" aria-controls="login-panel" aria-expanded="false">Connect market data</button>
+        <form action="/logout" method="post"><button type="submit">Sign out</button></form>
+      </div>
+    </header>
+    <nav class="workspace-nav" aria-label="Trading workspace">
+      <a href="/chart" aria-current="page">Chart</a>
+      <a href="/my-strategies">Strategy Builder</a>
+      <a href="/classroom">Classroom</a>
+    </nav>
+
+    <section id="login-panel" class="login-panel" aria-labelledby="login-title" hidden>
+      <h2 id="login-title">Connect the Angel One market feed</h2>
+      <form id="login" method="post" autocomplete="off">
+        <label>API key
+          <input name="api_key" type="password" required spellcheck="false">
+        </label>
+        <label>Client ID
+          <input name="client_id" type="text" required spellcheck="false" autocapitalize="none">
+        </label>
+        <label>PIN
+          <input name="pin" type="password" inputmode="numeric" pattern="[0-9]+" required>
+        </label>
+        <label>TOTP setup secret
+          <input name="totp_secret" type="password" required spellcheck="false" aria-describedby="totp-help">
+        </label>
+        <button id="connect" class="primary" type="submit">Connect</button>
+      </form>
+      <p id="totp-help" class="login-hint">Use the setup key shown with your Angel One TOTP QR code.</p>
+      <p id="login-feedback" role="alert"></p>
+    </section>
+
+    <div class="market-layout">
+      <aside class="stocks-panel" aria-labelledby="stocks-title">
+        <div class="stocks-header">
+          <h2 id="stocks-title">Stocks</h2>
+          <input id="stock-search" type="search" aria-label="Find an NSE stock"
+            placeholder="Search NSE stocks" autocomplete="off" maxlength="64">
+        </div>
+        <p id="stock-note" class="stock-note" role="status"></p>
+        <ul id="stock-list" class="stock-list"></ul>
+      </aside>
+
+      <section class="chart-panel" aria-label="Market candlestick chart">
+        <div class="controls">
+          <div class="modes" role="group" aria-label="Chart mode">
+            <button type="button" data-mode="live" aria-pressed="true">Live</button>
+            <button type="button" data-mode="history" aria-pressed="false">History</button>
+          </div>
+          <form id="settings">
+            <label>NSE symbol token
+              <input name="symbol" value="2885" type="text" inputmode="numeric"
+                pattern="[0-9]+" required autocomplete="off">
+            </label>
+            <label>Candle interval
+              <select name="interval">
+                <option value="ONE_MINUTE">1 minute</option>
+                <option value="FIVE_MINUTE" selected>5 minutes</option>
+                <option value="FIFTEEN_MINUTE">15 minutes</option>
+              </select>
+            </label>
+            <div id="dates" class="dates" hidden>
+              <label>From <input name="from" type="date" required disabled></label>
+              <label>To <input name="to" type="date" required disabled></label>
+            </div>
+            <button id="load" type="submit" disabled>Load chart</button>
+          </form>
+        </div>
+
+        <div class="chart-header">
+          <div>
+            <h2 id="instrument">RELIANCE &middot; NSE</h2>
+            <p id="status" class="status" data-tone="neutral" role="status">Connect to load market data.</p>
+          </div>
+          <div class="chart-actions">
+            <div class="view-controls" role="group" aria-label="Chart view">
+              <button id="zoom-out" type="button" aria-label="Zoom out" disabled>&minus;</button>
+              <button id="zoom-in" type="button" aria-label="Zoom in" disabled>+</button>
+              <button id="latest" type="button" aria-label="Show latest candles" disabled>Latest</button>
+            </div>
+            <div class="candle-filters" role="group" aria-label="Filter candles">
+              <button type="button" data-candle-filter="green" aria-label="Green candles only" aria-pressed="false">Green</button>
+              <button type="button" data-candle-filter="red" aria-label="Red candles only" aria-pressed="false">Red</button>
+            </div>
+            <button id="export-csv" type="button" hidden disabled>Export CSV</button>
+          </div>
+        </div>
+
+        <div class="plot">
+          <canvas id="chart" tabindex="0" aria-label="Candlestick price and trading volume chart"
+            aria-describedby="chart-help candle-tooltip"></canvas>
+          <p id="placeholder">Candles will appear here after you connect.</p>
+          <div id="candle-tooltip" class="candle-tooltip" role="tooltip" hidden>
+            <time id="candle-time"></time>
+            <dl>
+              <div><dt>Open</dt><dd id="open"></dd></div>
+              <div><dt>High</dt><dd id="high"></dd></div>
+              <div><dt>Low</dt><dd id="low"></dd></div>
+              <div><dt>Close</dt><dd id="close"></dd></div>
+              <div><dt>Volume</dt><dd id="volume"></dd></div>
+            </dl>
+          </div>
+        </div>
+
+        <footer id="chart-help">
+          <span>Hover or tap a candle to see its prices and volume. Select an active color again to show both.</span>
+          <span>Price in INR &middot; Time in IST</span>
+        </footer>
+        <section id="practice" class="practice-panel" aria-label="Virtual trading">Loading virtual trading…</section>
+        <section id="practice-summary" class="practice-panel" aria-label="Virtual trading results"></section>
+      </section>
+    </div>
+  </main>
+</body>
+</html>

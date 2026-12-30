@@ -1,0 +1,10 @@
+fastapi
+uvicorn[standard]
+smartapi-python
+python-dotenv
+pyotp
+websocket-client
+logzero
+pycryptodome
+python-multipart
+openpyxl

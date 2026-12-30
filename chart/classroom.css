@@ -1,0 +1,36 @@
+.section-heading {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+.section-heading { justify-content: space-between; margin-bottom: 14px; }
+.classroom { max-width: 1040px; }
+.classroom h3 { margin: 0; font-size: 1rem; }
+.classroom-panel, .course-card {
+  padding: 20px;
+  border: 1px solid var(--border);
+  border-radius: 14px;
+  background: white;
+  box-shadow: 0 6px 22px #252a300a;
+}
+.auth-panel { width: min(100%, 520px); }
+.auth-panel form { display: grid; gap: 13px; margin-top: 14px; }
+.auth-panel input, .auth-panel select { width: 100%; min-width: 0; }
+.auth-panel button { justify-self: start; }
+.help, .feedback, #identity { color: var(--muted); font-size: .88rem; }
+.feedback:not(:empty) { margin-top: 10px; }
+.feedback[data-error="true"] { color: #a82235; }
+#page-error { margin-bottom: 14px; }
+.course-list { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(230px, 100%), 1fr)); gap: 14px; }
+.course-card { display: grid; justify-items: start; gap: 12px; }
+#quiz { margin-top: 12px; }
+.trade-panel { padding: 12px 20px 20px; border-top: 1px solid var(--border); }
+.trade-panel .page-actions, #next { margin-top: 10px; }
+.buy:enabled { color: #fff; background: #007748; border-color: #007748; }
+.buy:hover:enabled { background: #005d39; }
+.sell:enabled { color: #fff; background: #b91933; border-color: #b91933; }
+.sell:hover:enabled { background: #961329; }
+@media (max-width: 640px) {
+  .classroom-panel, .course-card, .trade-panel { padding: 14px; }
+}

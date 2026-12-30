@@ -1,0 +1,106 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Trading classroom</title>
+  <link rel="stylesheet" href="/chart/assets/styles.css?v=3">
+  <link rel="stylesheet" href="/chart/assets/classroom.css">
+  <script type="module" src="/chart/assets/classroom.js?v=4"></script>
+</head>
+<body>
+  <main class="classroom">
+    <header class="page-header">
+      <h1>Trading classroom</h1>
+      <div id="user-menu" class="page-actions" hidden>
+        <span id="identity"></span>
+        <form action="/logout" method="post"><button type="submit">Sign out</button></form>
+      </div>
+    </header>
+    <nav id="workspace-nav" class="workspace-nav" aria-label="Trading workspace" hidden>
+      <a href="/chart" data-audience="student">Chart</a>
+      <a href="/my-strategies" data-audience="student">Strategy Builder</a>
+      <a href="/rule-builder" data-audience="staff">Rule Builder</a>
+      <a href="/strategy-builder" data-audience="staff">Strategy Builder</a>
+      <a href="/classroom" aria-current="page">Classroom</a>
+    </nav>
+    <p id="page-error" class="feedback" role="alert" hidden></p>
+
+    <section id="teacher" class="classroom-panel auth-panel" hidden>
+      <h2>Add lesson</h2>
+      <form id="lesson-form" method="post" enctype="multipart/form-data">
+        <label>Lesson name <input name="name" maxlength="120" required></label>
+        <label>Google Meet link
+          <input name="meet_url" type="url" placeholder="https://meet.google.com/…" maxlength="500" required>
+        </label>
+        <label>Assignment data
+          <input name="upload" type="file" accept=".csv,.xlsx" aria-describedby="upload-help" required>
+        </label>
+        <p id="upload-help" class="help">Upload 200 rows in CSV or .xlsx with date or timestamp, open, high, low, and close. Volume is optional. Each question shows 39 candles and reveals the 40th.</p>
+        <button class="primary" type="submit">Publish lesson</button>
+      </form>
+      <p id="lesson-feedback" class="feedback" role="status"></p>
+    </section>
+
+    <section id="admin" class="classroom-panel" hidden>
+      <h2>Admin</h2>
+    </section>
+
+    <section id="student" hidden>
+      <div class="section-heading">
+        <h2>Courses</h2>
+        <a class="classroom-link" href="/chart">Live market data</a>
+      </div>
+      <p id="course-feedback" class="feedback" role="status"></p>
+      <div id="course-list" class="course-list"></div>
+    </section>
+
+    <section id="assignment" hidden>
+      <div class="section-heading">
+        <h2 id="assignment-title">Assignment</h2>
+        <button id="back" type="button">Back to courses</button>
+      </div>
+      <p id="assignment-feedback" class="feedback" role="status"></p>
+      <div id="quiz" class="chart-panel" hidden>
+        <header class="chart-header">
+          <div>
+            <h3 id="question"></h3>
+            <p class="status" id="question-score"></p>
+          </div>
+          <div class="view-controls" role="group" aria-label="Chart view">
+            <button id="zoom-out" type="button" aria-label="Zoom out">−</button>
+            <button id="zoom-in" type="button" aria-label="Zoom in">+</button>
+            <button id="latest" type="button">Latest</button>
+          </div>
+        </header>
+        <div class="plot">
+          <canvas id="chart" tabindex="0" aria-label="Historical candlestick chart" aria-describedby="trade-help candle-tooltip"></canvas>
+          <div id="candle-tooltip" class="candle-tooltip" role="tooltip" hidden>
+            <time id="candle-time"></time>
+            <dl>
+              <div><dt>Open</dt><dd id="open"></dd></div>
+              <div><dt>High</dt><dd id="high"></dd></div>
+              <div><dt>Low</dt><dd id="low"></dd></div>
+              <div><dt>Close</dt><dd id="close"></dd></div>
+              <div><dt>Volume</dt><dd id="volume"></dd></div>
+            </dl>
+          </div>
+        </div>
+        <div class="trade-panel">
+          <div id="decision">
+            <p id="trade-help" class="help">Choose a direction for the next candle. Your simulated trade enters at its open and exits at its close.</p>
+            <div class="page-actions">
+              <button class="buy" type="button" data-side="buy">Buy / Up</button>
+              <button class="sell" type="button" data-side="sell">Sell / Down</button>
+            </div>
+          </div>
+          <div id="result" hidden>
+            <p id="result-text" role="status"></p>
+            <button id="next" class="primary" type="button">Next question</button>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+</body>
+</html>

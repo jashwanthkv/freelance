@@ -1,0 +1,662 @@
+// Academy | PostgreSQL relationship model
+// academy.sql contains full constraint definitions, triggers, functions and views.
+
+Table users {
+  id bigint [pk, increment, not null]
+  auth_subject text [not null, unique, note: 'Stable identity provider ID']
+  username text [not null]
+  email text [not null]
+  full_name text [not null]
+  phone text
+  photo_key text
+  preferences jsonb [not null, note: 'Notification and display preferences only']
+  is_active boolean [not null]
+  created_at timestamptz [not null]
+  Note: 'One account for every person. Both portals use the same identity and contact details.'
+}
+
+Table students {
+  user_id bigint [pk, not null]
+  student_no text [not null, unique]
+  city text
+  joined_on date [not null]
+  admin_notes text [note: 'Staff only']
+  Note: 'One student profile per learner. A student number identifies the person across courses.'
+}
+
+Table staff {
+  user_id bigint [pk, not null]
+  staff_no text [not null, unique]
+  is_admin boolean [not null]
+  is_trainer boolean [not null]
+  headline text
+  biography text
+  expertise "text[]" [not null]
+  qualifications text
+  experience text
+  portfolio jsonb [not null]
+  monthly_goals jsonb [not null]
+  Note: 'One staff profile covers teaching, administration or both. A second login would split the same person’s history.'
+}
+
+Table courses {
+  id bigint [pk, increment, not null]
+  title text [not null]
+  category text
+  tags "text[]" [not null]
+  description text
+  thumbnail_key text
+  is_paid boolean [not null]
+  author_id bigint [not null]
+  status text [not null]
+  approved_by bigint
+  approved_at timestamptz
+  published_at timestamptz
+  created_at timestamptz [not null]
+  Note: 'Each free or paid course has its own approval and publication record.'
+}
+
+Table course_trainers {
+  course_id bigint [not null]
+  trainer_id bigint [not null]
+  assigned_at timestamptz [not null]
+  is_active boolean [not null]
+  indexes {
+    (course_id, trainer_id) [pk]
+  }
+  Note: 'A trainer can teach several courses and a course can have several trainers. Every batch inherits these links.'
+}
+
+Table batches {
+  id bigint [pk, increment, not null]
+  course_id bigint [not null]
+  batch_no integer [not null]
+  created_at timestamptz [not null]
+  indexes {
+    (course_id, batch_no) [unique]
+    (course_id, id) [unique]
+  }
+  Note: 'Each numbered batch belongs to one course. It supplies the roster for batch-specific classes.'
+}
+
+Table enrolments {
+  id bigint [pk, increment, not null]
+  student_id bigint [not null]
+  course_id bigint [not null]
+  batch_id bigint
+  seat_no smallint
+  status text [not null]
+  enrolled_at timestamptz [not null]
+  completed_at timestamptz
+  rating smallint
+  review_text text
+  review_visible boolean [not null]
+  indexes {
+    (student_id, course_id) [unique]
+    (batch_id, seat_no) [unique]
+  }
+  Note: 'A student’s course membership, batch seat and optional course review share one record.'
+}
+
+Table lessons {
+  id bigint [pk, increment, not null]
+  course_id bigint [not null]
+  module_no integer [not null]
+  module_title text [not null]
+  lesson_no integer [not null]
+  title text [not null]
+  body text
+  video_key text [note: 'Private reference to external storage']
+  duration_seconds integer
+  required boolean [not null]
+  comments_enabled boolean [not null]
+  status text [not null]
+  indexes {
+    (course_id, module_no, lesson_no) [unique]
+    (course_id, id) [unique]
+  }
+  Note: 'Lessons store the ordered course outline, module heading and private reference for each video.'
+}
+
+Table lesson_progress {
+  student_id bigint [not null]
+  course_id bigint [not null]
+  lesson_id bigint [not null]
+  position_seconds integer [not null]
+  notes text
+  checklist jsonb [not null]
+  understood boolean [not null]
+  completed_at timestamptz
+  last_seen_at timestamptz [not null]
+  indexes {
+    (student_id, lesson_id) [pk]
+  }
+  Note: 'Playback position, private notes, checklist and completion vary by learner and lesson.'
+}
+
+Table classes {
+  id bigint [pk, increment, not null]
+  course_id bigint [not null]
+  trainer_id bigint [not null]
+  batch_id bigint [note: 'Empty for the entire course']
+  title text [not null]
+  starts_at timestamptz [not null]
+  ends_at timestamptz [not null]
+  meeting_ref text
+  options jsonb [not null]
+  status text [not null]
+  indexes {
+    (course_id, id) [unique]
+  }
+  Note: 'A scheduled class has a host from the course team and can target one batch or the whole course.'
+}
+
+Table attendance {
+  class_id bigint [not null]
+  course_id bigint [not null]
+  student_id bigint [not null]
+  status text [not null]
+  joined_at timestamptz
+  left_at timestamptz
+  minutes_attended integer
+  indexes {
+    (class_id, student_id) [pk]
+  }
+  Note: 'One row per student per class supports attendance reports and corrections.'
+}
+
+Table resources {
+  id bigint [pk, increment, not null]
+  course_id bigint
+  lesson_id bigint
+  class_id bigint
+  kind text [not null]
+  title text [not null]
+  description text
+  storage_ref text [not null]
+  download_allowed boolean [not null]
+  is_public boolean [not null]
+  book_price numeric(14,2)
+  order_link text
+  Note: 'Books, files, recordings and tools share a catalogue. Each placement points to one external object.'
+}
+
+Table assessments {
+  id bigint [pk, increment, not null]
+  course_id bigint [not null]
+  lesson_id bigint
+  author_id bigint [not null]
+  kind text [not null]
+  title text [not null]
+  instructions text
+  whole_course boolean [not null]
+  opens_at timestamptz
+  due_at timestamptz
+  reveal_at timestamptz
+  max_attempts integer [not null]
+  status text [not null]
+  indexes {
+    (course_id, id) [unique]
+  }
+  Note: 'Assignments and quizzes share scheduling, publication rules and optional lesson placement.'
+}
+
+Table assessment_targets {
+  id bigint [pk, increment, not null]
+  assessment_id bigint [not null]
+  course_id bigint [not null]
+  batch_id bigint
+  student_id bigint
+  indexes {
+    (assessment_id, batch_id) [unique]
+    (assessment_id, student_id) [unique]
+  }
+  Note: 'A task can have several individual students or batches as recipients.'
+}
+
+Table questions {
+  id bigint [pk, increment, not null]
+  assessment_id bigint [not null]
+  position integer [not null]
+  kind text [not null]
+  prompt text [not null]
+  choices jsonb
+  chart_snapshot jsonb [note: 'Exchange, symbol, timeframe, cutoff, source version and visible OHLC bars']
+  grading_key jsonb [note: 'Private rubric and any hidden outcomes']
+  points numeric(9,2) [not null]
+  indexes {
+    (assessment_id, position) [unique]
+    (assessment_id, id) [unique]
+  }
+  Note: 'A question holds its own fixed historical chart, possible choices and private grading key.'
+}
+
+Table attempts {
+  id bigint [pk, increment, not null]
+  assessment_id bigint [not null]
+  course_id bigint [not null]
+  student_id bigint [not null]
+  attempt_no integer [not null]
+  started_at timestamptz [not null]
+  submitted_at timestamptz
+  score numeric(9,2)
+  feedback text
+  grader_id bigint [note: 'Empty for automatic grading']
+  graded_at timestamptz
+  released_at timestamptz
+  indexes {
+    (assessment_id, student_id, attempt_no) [unique]
+    (assessment_id, id) [unique]
+  }
+  Note: 'A student may try again. Each attempt keeps its own submission, overall grade, feedback and release time.'
+}
+
+Table answers {
+  attempt_id bigint [not null]
+  assessment_id bigint [not null]
+  question_id bigint [not null]
+  response text [not null]
+  details jsonb [note: 'Optional simulated entry, stop and target']
+  points_awarded numeric(9,2)
+  feedback text
+  indexes {
+    (attempt_id, question_id) [pk]
+  }
+  Note: 'Each answer joins one question to one attempt from the same assessment.'
+}
+
+Table payments {
+  id bigint [pk, increment, not null]
+  student_id bigint [not null]
+  kind text [not null]
+  original_id bigint [note: 'Settled charge for this student’s refund']
+  term_months smallint
+  amount_inr numeric(14,2) [not null]
+  method text [not null]
+  reference text [not null, unique, note: 'Stable payment or refund ID with provider prefix']
+  receipt_no text [unique]
+  status text [not null]
+  due_at timestamptz
+  created_at timestamptz [not null]
+  settled_at timestamptz
+  verified_by bigint
+  indexes {
+    (student_id, id) [unique]
+  }
+  Note: 'One payment attempt or refund per row. The agreed amount and payment reference preserve the receipt.'
+}
+
+Table access_periods {
+  id bigint [pk, increment, not null]
+  student_id bigint [not null]
+  payment_id bigint [unique]
+  course_id bigint [note: 'Empty means full Pro including live simulation']
+  granted_by bigint [note: 'Required for complimentary access']
+  reason text
+  starts_at timestamptz [not null]
+  ends_at timestamptz [note: 'Exclusive. Only a manual grant may be open-ended']
+  revoked_at timestamptz
+  revoked_by bigint
+  Note: 'An access period can come from a subscription or a complimentary admin decision. One payment funds at most one period.'
+}
+
+Table rules {
+  id bigint [pk, increment, not null]
+  owner_id bigint [not null]
+  previous_id bigint
+  category smallint [not null]
+  title text [not null]
+  description text
+  format_version integer [not null]
+  conditions jsonb [not null, note: 'AND or OR with typed template and parameter objects']
+  visibility text [not null]
+  created_at timestamptz [not null]
+  Note: 'A trainer saves a reusable check in one of the 13 categories. Each published version has its own ID.'
+}
+
+Table strategies {
+  id bigint [pk, increment, not null]
+  owner_id bigint [not null]
+  previous_id bigint
+  title text [not null]
+  description text
+  pack_labels "text[]" [not null]
+  visibility text [not null]
+  direction text [not null]
+  timeframe text [not null]
+  format_version integer [not null]
+  entry_logic jsonb [not null, note: 'Nested AND, OR or SCORE groups containing immutable rule IDs']
+  exit_logic jsonb [note: 'Optional extra exit conditions']
+  risk_config jsonb [not null, note: 'Quantity, stop_loss_pct and target_pct']
+  execution_config jsonb [not null, note: 'Trigger, expiry and completed-candle behaviour']
+  status text [not null]
+  validated_at timestamptz
+  validation_report jsonb [note: 'Validator version and results for this exact revision']
+  review_test_id bigint [note: 'Completed backtest submitted for library review only']
+  reviewed_by bigint
+  reviewed_at timestamptz
+  review_note text
+  is_enabled boolean [not null]
+  created_at timestamptz [not null]
+  Note: 'Each version combines published rules. Only shared library strategies require admin approval.'
+}
+
+Table strategy_tests {
+  id bigint [pk, increment, not null]
+  user_id bigint [not null]
+  strategy_id bigint [not null]
+  instrument_id bigint [not null]
+  mode text [not null]
+  period_start timestamptz [not null]
+  period_end timestamptz [not null]
+  data_version text [not null]
+  engine_version text [not null]
+  settings jsonb [not null, note: 'Fees, slippage, price assumptions and tie-breaking rule']
+  status text [not null]
+  started_at timestamptz [not null]
+  ended_at timestamptz
+  results jsonb [note: 'Metrics and a simulated trade log or private report reference']
+  Note: 'A backtest applies one validated strategy version to historical prices and stores the assumptions and results.'
+}
+
+Table strategy_activations {
+  id bigint [pk, increment, not null]
+  student_id bigint [not null]
+  strategy_id bigint [not null]
+  instrument_id bigint [not null]
+  state text [not null]
+  started_at timestamptz [not null]
+  stopped_at timestamptz
+  last_processed_close timestamptz
+  runtime_state jsonb [not null]
+  Note: 'A student starts their own validated and backtested private strategy or an approved library strategy for one instrument.'
+}
+
+Table strategy_signals {
+  id bigint [pk, increment, not null]
+  activation_id bigint
+  test_id bigint
+  setup_id text [not null]
+  signal_time timestamptz [not null]
+  expires_at timestamptz [not null]
+  side text [not null]
+  status text [not null]
+  condition_results jsonb [not null, note: 'Per-rule time, observed value, expected value and outcome']
+  reason text [not null]
+  indexes {
+    (activation_id, setup_id) [unique]
+    (test_id, setup_id) [unique]
+  }
+  Note: 'Signals record the decision and the values that caused it, including checks that never result in a trade.'
+}
+
+Table instruments {
+  id bigint [pk, increment, not null]
+  exchange text [not null]
+  symbol text [not null]
+  feed_key text [not null, unique]
+  name text
+  is_active boolean [not null]
+  indexes {
+    (exchange, symbol) [unique]
+  }
+  Note: 'Instruments map exchange symbols to the market feed. Tests and live sessions use the same symbol identity.'
+}
+
+Table trades {
+  id bigint [pk, increment, not null]
+  student_id bigint [not null]
+  instrument_id bigint [not null]
+  strategy_id bigint
+  signal_id bigint [unique, note: 'Empty for manual trades']
+  request_id text [not null, unique]
+  side text [not null]
+  quantity bigint [not null]
+  entry_price numeric(18,6) [not null]
+  opened_at timestamptz [not null]
+  stop_price numeric(18,6)
+  target_price numeric(18,6)
+  exit_price numeric(18,6)
+  closed_at timestamptz
+  realised_pnl numeric(30,2) [note: 'Computed by PostgreSQL']
+  Note: 'A virtual trade records one entry and an optional full exit. Realised P&L comes only from closed trades.'
+}
+
+Table capital_resets {
+  id bigint [pk, increment, not null]
+  student_id bigint [not null]
+  admin_id bigint [not null]
+  request_id text [not null, unique]
+  reason text [not null]
+  balance_before numeric(30,2) [not null]
+  adjustment numeric(30,2) [note: 'Computed by PostgreSQL']
+  reset_at timestamptz [not null]
+  Note: 'Each admin reset posts a capital adjustment. The opening amount and trading P&L stay independent.'
+}
+
+Table conversations {
+  id bigint [pk, increment, not null]
+  creator_id bigint [not null]
+  recipient_id bigint [note: 'Direct recipient or assigned support agent']
+  kind text [not null]
+  subject text [not null]
+  lesson_id bigint
+  payment_id bigint
+  status text [not null]
+  priority text [not null]
+  created_at timestamptz [not null]
+  Note: 'A conversation can be a direct message, lesson discussion, suggestion, ticket or billing request.'
+}
+
+Table messages {
+  id bigint [pk, increment, not null]
+  conversation_id bigint [not null]
+  author_id bigint [not null]
+  body text [not null]
+  sent_at timestamptz [not null]
+  Note: 'Every reply keeps its own author, message and time.'
+}
+
+Table notifications {
+  id bigint [pk, increment, not null]
+  recipient_id bigint [not null]
+  conversation_id bigint
+  channel text [not null]
+  delivery_key text [not null, unique]
+  body text [not null]
+  send_after timestamptz [not null]
+  sent_at timestamptz
+  read_at timestamptz
+  Note: 'Reminders, approval notices and billing alerts have an individual delivery and read state.'
+}
+
+Table announcements {
+  id bigint [pk, increment, not null]
+  author_id bigint [not null]
+  course_id bigint
+  title text [not null]
+  body text [not null]
+  published_at timestamptz
+  expires_at timestamptz
+  Note: 'Public news and course announcements have a shared publication window.'
+}
+
+Table certificates {
+  id bigint [pk, increment, not null]
+  enrolment_id bigint [not null]
+  verification_code text [not null, unique]
+  issued_by bigint [not null]
+  issued_at timestamptz [not null]
+  template_snapshot jsonb [not null]
+  file_key text
+  revoked_at timestamptz
+  Note: 'A certificate has a verification number, issue history and the template used when it was awarded.'
+}
+
+Table audit_events {
+  id bigint [pk, increment, not null]
+  actor_id bigint [note: 'Empty for an automatic service action']
+  action text [not null]
+  entity_type text [not null]
+  entity_key text [not null, note: 'Logical target, including composite keys']
+  details jsonb [not null]
+  recorded_at timestamptz [not null]
+  Note: 'One event records who approved, rejected or changed a sensitive record and when.'
+}
+
+Table settings {
+  name text [pk, not null]
+  value jsonb [not null]
+  changed_by bigint [not null]
+  changed_at timestamptz [not null]
+  Note: 'Editable settings include two prices, accepted payment methods, permission defaults and certificate templates.'
+}
+
+Table backup_runs {
+  id bigint [pk, increment, not null]
+  requested_by bigint
+  scope jsonb [not null]
+  requested_at timestamptz [not null]
+  finished_at timestamptz
+  status text [not null]
+  storage_ref text
+  Note: 'A backup run tracks selected data, requester, time and outcome independently of the actual backup.'
+}
+
+Ref: users.id - students.user_id
+Ref: users.id - staff.user_id
+Ref: staff.user_id < courses.author_id
+Ref: staff.user_id < courses.approved_by
+Ref: courses.id < course_trainers.course_id
+Ref: staff.user_id < course_trainers.trainer_id
+Ref: courses.id < batches.course_id
+Ref: students.user_id < enrolments.student_id
+Ref: courses.id < enrolments.course_id
+Ref: batches.(course_id, id) < enrolments.(course_id, batch_id)
+Ref: courses.id < lessons.course_id
+Ref: enrolments.(student_id, course_id) < lesson_progress.(student_id, course_id)
+Ref: lessons.(course_id, id) < lesson_progress.(course_id, lesson_id)
+Ref: course_trainers.(course_id, trainer_id) < classes.(course_id, trainer_id)
+Ref: batches.(course_id, id) < classes.(course_id, batch_id)
+Ref: classes.(course_id, id) < attendance.(course_id, class_id)
+Ref: enrolments.(student_id, course_id) < attendance.(student_id, course_id)
+Ref: courses.id < resources.course_id
+Ref: lessons.(course_id, id) < resources.(course_id, lesson_id)
+Ref: classes.(course_id, id) < resources.(course_id, class_id)
+Ref: courses.id < assessments.course_id
+Ref: staff.user_id < assessments.author_id
+Ref: lessons.(course_id, id) < assessments.(course_id, lesson_id)
+Ref: assessments.(course_id, id) < assessment_targets.(course_id, assessment_id)
+Ref: batches.(course_id, id) < assessment_targets.(course_id, batch_id)
+Ref: enrolments.(student_id, course_id) < assessment_targets.(student_id, course_id)
+Ref: assessments.id < questions.assessment_id
+Ref: staff.user_id < attempts.grader_id
+Ref: assessments.(course_id, id) < attempts.(course_id, assessment_id)
+Ref: enrolments.(student_id, course_id) < attempts.(student_id, course_id)
+Ref: attempts.(assessment_id, id) < answers.(assessment_id, attempt_id)
+Ref: questions.(assessment_id, id) < answers.(assessment_id, question_id)
+Ref: students.user_id < payments.student_id
+Ref: staff.user_id < payments.verified_by
+Ref: payments.(student_id, id) < payments.(student_id, original_id)
+Ref: students.user_id < access_periods.student_id
+Ref: courses.id < access_periods.course_id
+Ref: staff.user_id < access_periods.granted_by
+Ref: staff.user_id < access_periods.revoked_by
+Ref: payments.(student_id, id) - access_periods.(student_id, payment_id)
+Ref: staff.user_id < rules.owner_id
+Ref: rules.id < rules.previous_id
+Ref: users.id < strategies.owner_id
+Ref: strategies.id < strategies.previous_id
+Ref: staff.user_id < strategies.reviewed_by
+Ref: strategy_tests.id < strategies.review_test_id
+Ref: users.id < strategy_tests.user_id
+Ref: strategies.id < strategy_tests.strategy_id
+Ref: instruments.id < strategy_tests.instrument_id
+Ref: students.user_id < strategy_activations.student_id
+Ref: strategies.id < strategy_activations.strategy_id
+Ref: instruments.id < strategy_activations.instrument_id
+Ref: strategy_activations.id < strategy_signals.activation_id
+Ref: strategy_tests.id < strategy_signals.test_id
+Ref: students.user_id < trades.student_id
+Ref: instruments.id < trades.instrument_id
+Ref: strategies.id < trades.strategy_id
+Ref: strategy_signals.id - trades.signal_id
+Ref: students.user_id < capital_resets.student_id
+Ref: staff.user_id < capital_resets.admin_id
+Ref: users.id < conversations.creator_id
+Ref: users.id < conversations.recipient_id
+Ref: lessons.id < conversations.lesson_id
+Ref: payments.id < conversations.payment_id
+Ref: conversations.id < messages.conversation_id
+Ref: users.id < messages.author_id
+Ref: users.id < notifications.recipient_id
+Ref: conversations.id < notifications.conversation_id
+Ref: staff.user_id < announcements.author_id
+Ref: courses.id < announcements.course_id
+Ref: enrolments.id < certificates.enrolment_id
+Ref: staff.user_id < certificates.issued_by
+Ref: users.id < audit_events.actor_id
+Ref: staff.user_id < settings.changed_by
+Ref: staff.user_id < backup_runs.requested_by
+
+TableGroup People {
+  users
+  students
+  staff
+}
+
+TableGroup Courses {
+  courses
+  course_trainers
+  batches
+  enrolments
+}
+
+TableGroup Teaching {
+  lessons
+  lesson_progress
+  classes
+  attendance
+  resources
+}
+
+TableGroup Assessments {
+  assessments
+  assessment_targets
+  questions
+  attempts
+  answers
+}
+
+TableGroup Billing {
+  payments
+  access_periods
+}
+
+TableGroup Strategies {
+  rules
+  strategies
+  strategy_tests
+  strategy_activations
+  strategy_signals
+}
+
+TableGroup Trading {
+  instruments
+  trades
+  capital_resets
+}
+
+TableGroup Communication {
+  conversations
+  messages
+  notifications
+  announcements
+}
+
+TableGroup Operations {
+  certificates
+  audit_events
+  settings
+  backup_runs
+}
