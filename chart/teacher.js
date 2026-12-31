@@ -226,7 +226,7 @@ function renderDashboard() {
   `;
 
   view.querySelectorAll("[data-jump]").forEach((b) => b.addEventListener("click", () => { currentSection = b.dataset.jump; render(); }));
-  byId("help-btn").addEventListener("click", () => openModal("Trainer Help & Support", `<p>Need assistance with live classes, uploads, or student enrolments?</p><p class="muted">Support Desk: support@alphatrade.academy · Live Classroom Guide included in /classroom.</p>`));
+  byId("help-btn").addEventListener("click", () => openModal("Trainer Help & Support", `<p>Need assistance with live classes, uploads, or student enrolments?</p><p class="muted">Support Desk: support@alphatrade.academy</p>`));
   byId("mark-notif-read").addEventListener("click", () => { state.notifications.forEach((n) => { n.read = true; }); save("All alerts marked as read."); });
   view.querySelectorAll("[data-join-cls]").forEach((b) => b.addEventListener("click", () => {
     currentSection = "classes";
@@ -267,7 +267,6 @@ function renderHome() {
         <div class="toolbar">
           <a class="btn-link sm" href="/rule-builder">Rule Builder ↗</a>
           <a class="btn-link sm" href="/strategy-builder">Strategy Builder ↗</a>
-          <a class="btn-link sm" href="/classroom">Classroom ↗</a>
         </div>
       </div>
 
@@ -750,13 +749,14 @@ function renderAssignments() {
 
   view.innerHTML = `
     <div class="card">
-      <div class="card-header"><h2>Create Assignment</h2></div>
+      <div class="card-header"><h2>Create Assignment</h2><span class="badge info">Accepts Excel (.xlsx/.xls) &amp; CSV (.csv)</span></div>
       <form id="ta-form" class="form-grid">
         <label class="field">Title <input name="title" required></label>
         <label class="field">Course <select name="course">${state.courses.map((c) => `<option>${esc(c.title)}</option>`).join("")}</select></label>
         <label class="field">Type <select name="type"><option>Practice</option><option>Quiz</option><option>Case Study</option><option>Project</option><option>Workbook</option></select></label>
         <label class="field">Max Marks <input type="number" name="marks" value="50" required></label>
         <label class="field">Due Date <input type="date" name="due" value="2027-01-12" required></label>
+        <label class="field">Upload CSV / Excel File <input type="file" name="dataFile" accept=".csv,.xlsx,.xls"></label>
         <label class="check-row"><input type="checkbox" name="resubmission" checked> Allow Resubmission</label>
         <label class="check-row"><input type="checkbox" name="autoGrade"> Auto-Grade Quiz</label>
         <div class="form-actions"><button class="primary" type="submit">Save Assignment</button></div>
@@ -776,7 +776,7 @@ function renderAssignments() {
       <div class="list-stack">
         ${list.map((a) => `
           <div class="list-item">
-            <div><strong>${esc(a.title)}</strong> <span class="badge info">${esc(a.type)}</span> <span class="badge ${badgeClass(a.status)}">${esc(a.status)}</span><div class="muted">${esc(a.course)} · Max ${a.marks} marks · Due ${esc(a.due)} · ${a.submitted} submitted / ${a.pending} pending</div></div>
+            <div><strong>${esc(a.title)}</strong> <span class="badge info">${esc(a.type)}</span> <span class="badge ${badgeClass(a.status)}">${esc(a.status)}</span><div class="muted">${esc(a.course)} · Max ${a.marks} marks · Due ${esc(a.due)} · ${a.submitted} submitted / ${a.pending} pending${a.file ? ` · File: ${esc(a.file)}` : ""}</div></div>
             <div class="list-item-actions">
               <button class="sm primary" data-ta-eval="${esc(a.id)}">Evaluate Submissions</button>
               <button class="sm danger" data-ta-del="${esc(a.id)}">Delete</button>
@@ -796,8 +796,10 @@ function renderAssignments() {
   byId("ta-form").addEventListener("submit", (e) => {
     e.preventDefault();
     const d = new FormData(e.target);
-    state.assignments.unshift({ id: "ASG-" + Date.now().toString().slice(-3), title: d.get("title"), course: d.get("course"), module: "Module 1", type: d.get("type"), marks: Number(d.get("marks")), due: d.get("due"), status: "Published", resubmission: d.get("resubmission") === "on", releaseAnswers: true, autoGrade: d.get("autoGrade") === "on", submitted: 0, pending: 20, missing: 0 });
-    save("Assignment created.");
+    const file = d.get("dataFile");
+    const fileName = file && file.name ? file.name : "";
+    state.assignments.unshift({ id: "ASG-" + Date.now().toString().slice(-3), title: d.get("title"), course: d.get("course"), module: "Module 1", type: d.get("type"), marks: Number(d.get("marks")), due: d.get("due"), status: "Published", resubmission: d.get("resubmission") === "on", releaseAnswers: true, autoGrade: d.get("autoGrade") === "on", submitted: 0, pending: 20, missing: 0, file: fileName });
+    save(fileName ? `Assignment created with ${fileName}.` : "Assignment created.");
   });
   view.querySelectorAll("[data-ta-del]").forEach((b) => b.addEventListener("click", () => {
     state.assignments = state.assignments.filter((x) => x.id !== b.dataset.taDel);

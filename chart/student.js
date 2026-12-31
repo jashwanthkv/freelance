@@ -1,4 +1,5 @@
 import { INITIAL_STUDENT_DATA } from "./student-data.js?v=1";
+import { mountLiveChart } from "./app.js?v=8";
 
 const STORAGE_KEY = "alphatrade_student_temp_v1";
 const byId = (id) => document.getElementById(id);
@@ -11,6 +12,7 @@ const toastEl = byId("toast");
 let state = loadState();
 let workspaceData = { user: null, rules: [], strategies: [] };
 let currentSection = "dashboard";
+let activeChart = null;
 let toastTimer;
 
 const ui = {
@@ -136,6 +138,10 @@ const META = {
 };
 
 function render() {
+  if (currentSection !== "simulator" && activeChart) {
+    activeChart.destroy();
+    activeChart = null;
+  }
   const [title, subtitle] = META[currentSection] || ["Student Portal", ""];
   byId("page-title").textContent = title;
   byId("page-subtitle").textContent = subtitle;
@@ -180,7 +186,6 @@ function renderDashboard() {
         <button data-jump="materials">Open Materials &amp; Calculator</button>
         <button data-jump="simulator">Practice Simulator</button>
         <button data-jump="assignments">Assignments</button>
-        <a class="btn-link" href="/chart">Live Chart ↗</a>
         <a class="btn-link" href="/my-strategies">Strategy Builder ↗</a>
       </div>
     </div>
@@ -553,12 +558,31 @@ function renderAssignments() {
 }
 
 function renderSimulator() {
+  if (!byId("sim-live-chart")) {
+    view.innerHTML = `<div id="sim-live-chart"></div><div id="sim-controls" style="display:grid;gap:16px;"></div>`;
+    activeChart = mountLiveChart(byId("sim-live-chart"), {
+      showHeader: true,
+      initialSymbol: ui.simSymbol === "TCS" ? "11536" : ui.simSymbol === "INFY" ? "1594" : ui.simSymbol === "HDFCBANK" ? "1333" : ui.simSymbol === "NIFTY 50" ? "99926000" : "2885",
+      onStockChange({ symbol }) {
+        if (state.simStocks.some((s) => s.symbol === symbol)) {
+          ui.simSymbol = symbol;
+          renderSimulatorControls();
+        }
+      },
+    });
+  }
+  renderSimulatorControls();
+}
+
+function renderSimulatorControls() {
+  const controls = byId("sim-controls");
+  if (!controls) return;
   const isPro = state.student.plan === "Pro";
   const stock = state.simStocks.find((s) => s.symbol === ui.simSymbol) || state.simStocks[0];
   const strategies = [...state.simStrategies, ...(workspaceData.strategies || []).map((s) => ({ id: "WS-" + s.id, name: s.config?.title || "My Strategy", proOnly: false, rules: `My Strategy · ${s.config?.direction} · ${s.config?.timeframe}` }))];
   const strat = strategies.find((s) => s.name === ui.simStrategy) || strategies[0];
 
-  view.innerHTML = `
+  controls.innerHTML = `
     <div class="kpi-grid">
       <div class="kpi"><span class="kpi-label">Virtual Capital</span><span class="kpi-value">${inr(state.student.virtualCapital)}</span><span class="kpi-sub">${esc(state.student.plan)} Plan</span></div>
       <div class="kpi"><span class="kpi-label">Selected Stock</span><span class="kpi-value">${esc(stock.symbol)}</span><span class="kpi-sub">${inr(stock.price)} (${stock.changePct >= 0 ? "+" : ""}${stock.changePct}%)</span></div>
@@ -569,9 +593,8 @@ function renderSimulator() {
     <div class="grid-2">
       <div class="card">
         <div class="card-header">
-          <h2>Chart &amp; Strategy Testing</h2>
+          <h2>Strategy Testing &amp; Apply</h2>
           <div class="toolbar">
-            <a class="btn-link sm" href="/chart">Live Chart ↗</a>
             <a class="btn-link sm" href="/my-strategies">My Strategies ↗</a>
           </div>
         </div>
@@ -623,11 +646,15 @@ function renderSimulator() {
   byId("sim-stock").value = stock.symbol;
   byId("sim-tf").value = ui.simTf;
   byId("sim-strat").value = strat.name;
-  byId("sim-stock").addEventListener("change", (e) => { ui.simSymbol = e.target.value; renderSimulator(); });
-  byId("sim-tf").addEventListener("change", (e) => { ui.simTf = e.target.value; renderSimulator(); });
-  byId("sim-strat").addEventListener("change", (e) => { ui.simStrategy = e.target.value; renderSimulator(); });
-  byId("sim-backtest").addEventListener("click", () => { ui.simTestResult = `Backtest (${stock.symbol} ${ui.simTf}): 18 trades · 66.7% Win Rate · +₹14,250 net`; renderSimulator(); });
-  byId("sim-forward").addEventListener("click", () => { ui.simTestResult = `Forward Test (${stock.symbol} ${ui.simTf}): 4 signals · 3 Wins · +₹3,180`; renderSimulator(); });
+  byId("sim-stock").addEventListener("change", (e) => {
+    ui.simSymbol = e.target.value;
+    activeChart?.setSymbol(ui.simSymbol);
+    renderSimulatorControls();
+  });
+  byId("sim-tf").addEventListener("change", (e) => { ui.simTf = e.target.value; renderSimulatorControls(); });
+  byId("sim-strat").addEventListener("change", (e) => { ui.simStrategy = e.target.value; renderSimulatorControls(); });
+  byId("sim-backtest").addEventListener("click", () => { ui.simTestResult = `Backtest (${stock.symbol} ${ui.simTf}): 18 trades · 66.7% Win Rate · +₹14,250 net`; renderSimulatorControls(); });
+  byId("sim-forward").addEventListener("click", () => { ui.simTestResult = `Forward Test (${stock.symbol} ${ui.simTf}): 4 signals · 3 Wins · +₹3,180`; renderSimulatorControls(); });
   byId("sim-order-form").addEventListener("submit", (e) => {
     e.preventDefault();
     const d = new FormData(e.target);
@@ -639,7 +666,7 @@ function renderSimulator() {
     });
     save(`Placed ${d.get("side")} ${d.get("qty")} ${stock.symbol}.`);
   });
-  view.querySelectorAll("[data-close-tr]").forEach((b) => b.addEventListener("click", () => {
+  controls.querySelectorAll("[data-close-tr]").forEach((b) => b.addEventListener("click", () => {
     const t = state.openTrades.find((x) => x.id === b.dataset.closeTr);
     if (!t) return;
     const exitPrice = Number((t.entry * (t.side === "Buy" ? 1.008 : 0.992)).toFixed(2));
