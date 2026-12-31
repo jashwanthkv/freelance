@@ -97,11 +97,6 @@ def student_page(request: Request):
     return role_page(request, ("student",), "student.html")
 
 
-@router.get("/chart", include_in_schema=False)
-def chart_page(request: Request):
-    return role_page(request, ("student",), "index.html")
-
-
 @router.get("/rule-builder", include_in_schema=False)
 @router.get("/strategy-builder", include_in_schema=False)
 def staff_builder(request: Request):

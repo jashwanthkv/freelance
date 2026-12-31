@@ -6,11 +6,11 @@ const button = form.querySelector("button");
 
 role.addEventListener("change", () => {
   if (role.value === "student") {
-    destination.textContent = "Student Portal, Chart, Strategy Builder and Classroom";
+    destination.textContent = "Student Portal and Strategy Builder";
   } else if (role.value === "admin") {
-    destination.textContent = "Admin Portal, Rule Builder, Strategy Builder and Classroom";
+    destination.textContent = "Admin Portal, Rule Builder and Strategy Builder";
   } else {
-    destination.textContent = "Trainer Portal, Rule Builder, Strategy Builder and Classroom";
+    destination.textContent = "Trainer Portal, Rule Builder and Strategy Builder";
   }
 });
 

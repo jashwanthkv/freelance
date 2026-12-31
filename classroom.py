@@ -88,16 +88,6 @@ def require_role(user, role):
         raise HTTPException(403, f"This action requires a {role} account.")
 
 
-@router.get("/classroom", include_in_schema=False)
-def classroom_page(request: Request):
-    headers = {"Cache-Control": "no-store"}
-    try:
-        current_user(request)
-    except HTTPException:
-        return RedirectResponse("/login", status_code=303, headers=headers)
-    return FileResponse(ROOT / "chart" / "classroom.html", headers=headers)
-
-
 @router.post("/api/classroom/login")
 def sign_in(data: SignIn, request: Request, response: Response):
     username = data.username.strip()

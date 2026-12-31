@@ -3,8 +3,7 @@ import { renderTradeSummary, summaryMarkup } from "./practice-ui.js";
 
 export function mountMarketPractice(root, summary, {user, markers, currentPrice}) {
   const storageKey = `dda.chart.virtual-account.v2:${user.username}`;
-  root.innerHTML = `<div class="practice-heading"><h2>Virtual trading</h2>
-    <a class="classroom-link" href="/my-strategies">Build a strategy</a></div>
+  root.innerHTML = `<div class="practice-heading"><h2>Virtual trading</h2></div>
   <div class="practice-inline">
     <label>Trading mode <select id="practice-mode">
       <option value="manual">Manual</option>

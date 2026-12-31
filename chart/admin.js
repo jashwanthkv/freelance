@@ -255,7 +255,6 @@ function renderHome() {
         <div class="toolbar">
           <a href="/rule-builder" class="btn-link sm">Rule Builder ↗</a>
           <a href="/strategy-builder" class="btn-link sm">Strategy Builder ↗</a>
-          <a href="/classroom" class="btn-link sm">Classroom ↗</a>
         </div>
       </div>
 
@@ -1187,12 +1186,13 @@ function renderClasses() {
 function renderAssignments() {
   view.innerHTML = `
     <div class="card">
-      <div class="card-header"><h2>Create Assignment</h2></div>
+      <div class="card-header"><h2>Create Assignment</h2><span class="badge info">Accepts Excel (.xlsx/.xls) &amp; CSV (.csv)</span></div>
       <form id="add-asg-form" class="form-grid">
         <label class="field">Title <input name="title" required></label>
         <label class="field">Course <select name="course">${state.courses.map((c) => `<option>${esc(c.title)}</option>`).join("")}</select></label>
         <label class="field">Due Date <input type="date" name="due" value="2027-01-10" required></label>
         <label class="field">Marks <input type="number" name="marks" value="50" required></label>
+        <label class="field">Upload CSV / Excel File <input type="file" name="dataFile" accept=".csv,.xlsx,.xls"></label>
         <div class="form-actions"><button class="primary" type="submit">Create Assignment</button></div>
       </form>
     </div>
@@ -1202,7 +1202,7 @@ function renderAssignments() {
       <div class="list-stack">
         ${state.assignments.map((a) => `
           <div class="list-item">
-            <div><strong>${esc(a.title)}</strong> <span class="badge ${badgeClass(a.status)}">${esc(a.status)}</span><div class="muted">${esc(a.course)} · Due ${esc(a.due)} · ${a.completed} submitted / ${a.pending} pending</div></div>
+            <div><strong>${esc(a.title)}</strong> <span class="badge ${badgeClass(a.status)}">${esc(a.status)}</span><div class="muted">${esc(a.course)} · Due ${esc(a.due)} · ${a.completed} submitted / ${a.pending} pending${a.file ? ` · File: ${esc(a.file)}` : ""}</div></div>
             <div class="list-item-actions">
               <button class="sm" data-asg-sub="${esc(a.id)}">View Submissions</button>
               <button class="sm" data-asg-rem="${esc(a.id)}">Remind Pending</button>
@@ -1217,8 +1217,10 @@ function renderAssignments() {
   byId("add-asg-form").addEventListener("submit", (e) => {
     e.preventDefault();
     const d = new FormData(e.target);
-    state.assignments.unshift({ id: "ASG-" + Date.now().toString().slice(-3), title: d.get("title"), course: d.get("course"), module: "Module 1", due: d.get("due"), marks: Number(d.get("marks")), status: "Live", completed: 0, pending: 20 });
-    save("Assignment created.");
+    const file = d.get("dataFile");
+    const fileName = file && file.name ? file.name : "";
+    state.assignments.unshift({ id: "ASG-" + Date.now().toString().slice(-3), title: d.get("title"), course: d.get("course"), module: "Module 1", due: d.get("due"), marks: Number(d.get("marks")), status: "Live", completed: 0, pending: 20, file: fileName });
+    save(fileName ? `Assignment created with ${fileName}.` : "Assignment created.");
   });
   view.querySelectorAll("[data-asg-sub]").forEach((b) => b.addEventListener("click", () => {
     const subs = state.submissions.filter((s) => s.assignmentId === b.dataset.asgSub);
